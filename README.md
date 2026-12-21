@@ -1,0 +1,53 @@
+# RetailPulse 360
+
+**Where should an e-commerce operations team investigate delivery delays first?**
+
+I analyzed 99,441 orders from Olist in Brazil. Among deliveries from São Paulo to Rio de Janeiro, 193 of 582 orders purchased in March 2018 arrived at least a week late. The following month, that fell to 19 of 550. The similar volumes make these months a useful pair for investigating changes in dispatch, transit and promised delivery windows.
+
+[Python notebook](python/RetailPulse.ipynb) · [SQL queries](sql/README.md) · [Power BI model](powerbi/README.md) · [Validation results](sql/results/validation.csv)
+
+![RetailPulse interactive browser dashboard showing sales and delivery performance](portfolio/overview.png)
+
+## Explore locally
+
+Open [index.html](index.html) in a browser to try the route chart and follow the links to the interactive dashboard, SQL report and Python findings. If viewing on GitHub, download the repository ZIP and extract it first. The site runs without a server or additional software.
+
+| Question | Result | Evidence |
+| --- | --- | --- |
+| How often did deliveries arrive on time? | 89,936 of 96,470 dated deliveries (93.23%) | [Delivery checks](python/results/excel_checks.csv) |
+| Where did week-long delays concentrate? | SP to RJ accounted for 761 of 3,345 nationwide. Three purchase months accounted for 500 of those 761. | [Monthly route comparison](sql/results/11_route_trend.csv) |
+| How much does survey timing matter? | Of 3,252 reviewed week-long delays, only 125 responses came at or after receipt. | [Review analysis](python/results/review_outcomes.csv) |
+| How often did shoppers return within 90 days? | 978 of 75,387 shoppers with complete follow-up (1.30%) | [Cohort SQL](sql/06_retention.sql) |
+
+## How I built the analysis
+
+1. **Excel.** I checked order IDs and missing dates, reconciled status totals and built a delivery dashboard with PivotTables. Eight delivered orders had no recorded customer delivery date. I excluded them from punctuality calculations. The source workbook contains order-level data and stays local.
+2. **Python.** I aggregated items and payments before joining eight tables, retained the latest review per order and validated the results against Excel. [Analysis and outputs](python/README.md)
+3. **SQLite.** I used window functions, a recursive calendar and indexed order data to analyze cohorts, category mix and route performance. All 27 checks passed, including 2,490 comparisons with Python. [SQL model](sql/02_model.sql)
+4. **Power BI.** I designed three report pages with 24 measures. The editable model passed offline structure checks. Native rendering and DAX execution still require Power BI Desktop. The screenshot above shows the [standalone browser dashboard](powerbi/Dashboard.html).
+
+## Reproduce the results
+
+Download the [Brazilian E-Commerce Public Dataset by Olist](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce) and extract the original CSVs into a folder named `data` at the repository root. Run these commands from the root with Python 3.12 and SQLite 3.37 or later.
+
+```sh
+python -m pip install -r python/requirements.txt
+python python/analysis.py
+python python/verify.py
+python sql/build.py
+python sql/report.py
+python powerbi/refresh_preview.py
+python powerbi/configure_model.py
+```
+
+Open [RetailPulse.pbip](powerbi/RetailPulse.pbip) in Power BI Desktop and refresh to load the local export. The setup script creates the machine-specific model file if missing. The website case study and notebook outputs describe the original Olist snapshot.
+
+## Decision and limits
+
+Test proactive tracking on overdue SP to RJ shipments against usual handling. Compare the share still outstanding at the start of day seven and support contacts per 100 orders. No change in costs, delivery time or satisfaction is claimed.
+
+Route comparisons use single-seller deliveries and approximate origin from the seller’s registered state. The data do not identify a specific carrier. The first and last months have sparse coverage. Delivered merchandise value excludes freight and does not represent profit.
+
+## Attribution
+
+Source data © Olist, [Brazilian E-Commerce Public Dataset](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce). This educational analysis aggregates and transforms the original records. Review the source terms before reuse. The Power BI base theme comes from [Microsoft Fabric samples](https://github.com/microsoft/fabric-samples).

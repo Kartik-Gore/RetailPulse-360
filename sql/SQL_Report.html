@@ -1,0 +1,96 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RetailPulse 360 | SQL findings</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eef3f6;color:#18334a;font:16px/1.55 'Segoe UI',Arial,sans-serif}
+main{max-width:910px;background:white;margin:auto}header,section,footer{padding:28px 6%}header{background:#102b43;color:white;border-bottom:5px solid #21b8a2}
+small,h3{font-size:12px;letter-spacing:1.8px;font-weight:700;color:#04756b}small{color:#87e6d2}
+h1{font-size:clamp(27px,4vw,39px);line-height:1.15;margin:18px 0}h2{font-size:23px;margin:6px 0}h3{margin:0}section{border-bottom:1px solid #d4dfe7}
+.row{display:grid;grid-template-columns:74px auto 146px;align-items:center;gap:10px;font-size:14px;font-variant-numeric:tabular-nums;padding:3px 0}
+.row b,td,th{text-align:right}.rail{background:#edf3f7}.blue,.orange{background:#25639e;height:13px}.orange{background:#c45126}
+aside{margin:18px 0;border-left:4px solid #128777;padding:12px 18px;background:#eaf7f5}footer,.note{font-size:14px;color:#475d70}
+summary{cursor:pointer;color:#14558b;font-weight:600}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#132f46;color:#ebf4fa;padding:18px;font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:9px 5px;border-bottom:1px solid #d6e1e9}td:first-child,th:first-child{text-align:left}th{background:#edf3f7}
+@media(max-width:540px){.row{grid-template-columns:55px auto 110px;font-size:12px}td,th{font-size:12px}}
+@media print{details{display:none}section{break-inside:avoid}body{font-size:11pt}.rail,.blue,.orange{print-color-adjust:exact}}
+</style><main><header><small>RETAILPULSE 360 &nbsp; / &nbsp; SQL ANALYSIS &nbsp; / &nbsp; OLIST BRAZIL</small>
+<h1>Three purchase months account for 65.7% of long delays on the São Paulo–Rio route</h1>
+<p>November 2017, February 2018 and March 2018 contributed 500 of 761 single-seller deliveries that arrived at least a week late. Review those periods before changing policy across the entire network.</p></header>
+<section><h3>01 &nbsp; / &nbsp; DELIVERY OPERATIONS</h3><h2>Similar order volume, very different outcomes</h2>
+<p>The week-long delay rate fell from 33.16% in March 2018 to 3.45% in April. The number of eligible orders fell by just 32.</p>
+<p class="note">Purchase month · Share arriving at least seven days late (orders / eligible orders). Bars use a common 0–40% scale.</p><div class="row"><span>2017-09</span><div class="rail"><div class="blue" style="width:8.228%"></div></div><b>3.3% &nbsp; (13/395)</b></div><div class="row"><span>2017-10</span><div class="rail"><div class="blue" style="width:10.393%"></div></div><b>4.2% &nbsp; (18/433)</b></div><div class="row"><span>2017-11</span><div class="rail"><div class="blue" style="width:55.874%"></div></div><b>22.3% &nbsp; (156/698)</b></div><div class="row"><span>2017-12</span><div class="rail"><div class="blue" style="width:46.811%"></div></div><b>18.7% &nbsp; (91/486)</b></div><div class="row"><span>2018-01</span><div class="rail"><div class="blue" style="width:18.551%"></div></div><b>7.4% &nbsp; (42/566)</b></div><div class="row"><span>2018-02</span><div class="rail"><div class="blue" style="width:67.052%"></div></div><b>26.8% &nbsp; (151/563)</b></div><div class="row"><span>2018-03</span><div class="rail"><div class="orange" style="width:82.904%"></div></div><b>33.2% &nbsp; (193/582)</b></div><div class="row"><span>2018-04</span><div class="rail"><div class="blue" style="width:8.636%"></div></div><b>3.5% &nbsp; (19/550)</b></div><div class="row"><span>2018-05</span><div class="rail"><div class="blue" style="width:10.648%"></div></div><b>4.3% &nbsp; (23/540)</b></div><div class="row"><span>2018-06</span><div class="rail"><div class="blue" style="width:1.685%"></div></div><b>0.7% &nbsp; (3/445)</b></div><div class="row"><span>2018-07</span><div class="rail"><div class="blue" style="width:2.469%"></div></div><b>1.0% &nbsp; (4/405)</b></div><div class="row"><span>2018-08</span><div class="rail"><div class="blue" style="width:4.706%"></div></div><b>1.9% &nbsp; (8/425)</b></div>
+<aside><b>Investigate the change.</b> Compare dispatch times, actual transit times and promised windows for the same sellers in March and April. The records do not identify the carrier or establish what caused the drop.</aside>
+<p class="note">The chart shows the last 12 months with regular delivery volume. The headline uses all available months. The seller’s registered state approximates the shipping origin. Only delivered orders with dates and exactly one seller qualify.</p><details><summary>Read the SQL</summary><pre>-- Within the priority route, quantify the months contributing most to the backlog.
+WITH monthly AS (
+    SELECT month,COUNT(*) AS eligible,SUM(delay_days&gt;=7) AS severe,
+           AVG(delay_days&gt;=7) AS severe_rate,SUM(delay_days) AS delay_days
+    FROM v_eligible WHERE sellers=1 AND origin=&#x27;SP&#x27; AND destination=&#x27;RJ&#x27; GROUP BY month
+)
+SELECT *, 1.0*severe/SUM(severe) OVER() AS share_of_route_cases,
+       DENSE_RANK() OVER(ORDER BY severe DESC) AS severity_volume_rank
+FROM monthly ORDER BY month;
+</pre></details></section>
+<section><h3>02 &nbsp; / &nbsp; CUSTOMER RETENTION</h3><h2>How quickly did shoppers return?</h2>
+<p>Of 75,387 shoppers with a full 90 days of follow-up, the following numbers made another delivered purchase on a later calendar day.</p><div class="row"><span>Day 30</span><div class="rail"><div class="blue" style="width:44.393%"></div></div><b>502 &nbsp; (0.67%)</b></div><div class="row"><span>Day 60</span><div class="rail"><div class="blue" style="width:68.977%"></div></div><b>780 &nbsp; (1.03%)</b></div><div class="row"><span>Day 90</span><div class="rail"><div class="blue" style="width:86.487%"></div></div><b>978 &nbsp; (1.30%)</b></div>
+<p class="note">Cumulative counts use the same shoppers at each horizon. Bars use a 0–1.5% scale. The first observed purchase may differ from a shopper’s first ever purchase.</p><details><summary>Read the SQL</summary><pre>-- A day is a purchase occasion. Only include shoppers with 90 days of follow-up.
+WITH days AS (
+    SELECT DISTINCT shopper_id,purchase_day FROM v_delivered
+), events AS (
+    SELECT shopper_id,purchase_day,
+           ROW_NUMBER() OVER w AS sequence,
+           LEAD(purchase_day) OVER w AS next_day
+    FROM days WINDOW w AS (PARTITION BY shopper_id ORDER BY purchase_day)
+), firsts AS (
+    SELECT substr(purchase_day,1,7) AS cohort,
+           COALESCE(julianday(next_day)-julianday(purchase_day),999999) AS days_to_repeat
+    FROM events WHERE sequence=1
+      AND purchase_day&lt;=date((SELECT MAX(purchase_day) FROM v_delivered),&#x27;-90 days&#x27;)
+)
+SELECT cohort,COUNT(*) AS shoppers,SUM(days_to_repeat&lt;=30) AS repeat_30d,
+       SUM(days_to_repeat&lt;=60) AS repeat_60d,SUM(days_to_repeat&lt;=90) AS repeaters,
+       AVG(days_to_repeat&lt;=90) AS rate
+FROM firsts GROUP BY cohort ORDER BY cohort;
+</pre></details></section>
+<section><h3>03 &nbsp; / &nbsp; MERCHANDISE VALUE</h3><h2>One-time buyers account for substantial sales</h2>
+<p>8,553 shoppers with one delivered order and spending at or above the 90th percentile accounted for 37.8% of delivered merchandise value. Test a follow-up offer against a randomized holdout before estimating any sales lift.</p>
+<table><tr><th>Segment</th><th>Shoppers</th><th>Value (BRL)</th><th>Share</th></tr><tr><td>Earlier single</td><td>65,753</td><td>6,005,515</td><td>45.4%</td></tr><tr><td>High spend single</td><td>8,553</td><td>5,002,784</td><td>37.8%</td></tr><tr><td>Recent single</td><td>16,251</td><td>1,484,790</td><td>11.2%</td></tr><tr><td>Earlier repeat</td><td>2,185</td><td>562,418</td><td>4.3%</td></tr><tr><td>Recent repeat</td><td>616</td><td>165,991</td><td>1.3%</td></tr></table>
+<p class="note">Recent means within 90 days of the last delivered purchase date. High spend takes priority over recency for single purchases. Observed inactivity cannot establish churn.</p>
+<p>Across all shoppers, 18 of 72 categories accounted for 81.3% of delivered item value. This excludes freight and does not measure profit.</p>
+<details><summary>Read the SQL</summary><pre>-- Behavioral RFM segmentation at the last delivered purchase date.
+-- Frequency is mostly one. Use explicit thresholds instead of splitting tied shoppers into quintiles.
+WITH shoppers AS (
+    SELECT shopper_id, MAX(purchase_day) AS last_day, COUNT(*) AS frequency,
+           SUM(goods_cents) AS monetary FROM v_delivered GROUP BY shopper_id
+), features AS (
+    SELECT *,CAST(julianday(MAX(last_day) OVER())-julianday(last_day) AS INTEGER) AS recency,
+           CUME_DIST() OVER(ORDER BY monetary) AS spend_percentile FROM shoppers
+), tagged AS (
+    SELECT *,CASE
+        WHEN frequency&gt;=2 AND recency&lt;=90 THEN &#x27;Recent repeat&#x27;
+        WHEN frequency&gt;=2 THEN &#x27;Earlier repeat&#x27;
+        WHEN spend_percentile&gt;=0.90 THEN &#x27;High spend single&#x27;
+        WHEN recency&lt;=90 THEN &#x27;Recent single&#x27;
+        ELSE &#x27;Earlier single&#x27; END AS segment
+    FROM features
+)
+SELECT segment,COUNT(*) AS shoppers,SUM(frequency) AS orders,
+       ROUND(AVG(recency),1) AS avg_days_since_purchase,
+       SUM(monetary)/100.0 AS gmv_brl, ROUND(AVG(monetary)/100.0,2) AS avg_shopper_brl,
+       SUM(monetary)*1.0/SUM(SUM(monetary)) OVER() AS gmv_share
+FROM tagged GROUP BY segment ORDER BY gmv_brl DESC;
+</pre></details><details><summary>Read the SQL</summary><pre>-- Count an order once within each category. Sum item prices only.
+WITH sales AS (
+    SELECT category,COUNT(DISTINCT l.order_id) AS orders,COUNT(*) AS items,
+           SUM(price_cents) AS cents
+    FROM v_lines l JOIN v_delivered d USING(order_id) GROUP BY category
+), ranked AS (
+    SELECT *,DENSE_RANK() OVER(ORDER BY cents DESC) AS sales_rank,
+           SUM(cents) OVER() AS total,
+           SUM(cents) OVER(ORDER BY cents DESC,category ROWS UNBOUNDED PRECEDING) AS running
+    FROM sales
+)
+SELECT sales_rank,category,orders,items,cents/100.0 AS gmv_brl,
+       1.0*cents/total AS share,1.0*running/total AS cumulative_share,
+       (running-cents)&lt;0.80*total AS in_first_80pct
+FROM ranked ORDER BY sales_rank,category;
+</pre></details></section>
+<footer>Source · Olist public orders, September 2016 to October 2018. SQLite results from eight source tables. 27 checks passed and 0 were skipped. Expand each section’s SQL to inspect the calculation.</footer></main></html>

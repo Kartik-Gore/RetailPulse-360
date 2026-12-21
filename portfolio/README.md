@@ -1,0 +1,1 @@
+The [portfolio homepage](../index.html) and its three linked reports run locally from the repository root. The screenshot shows the browser preview. The Excel workbook stays private because it contains individual orders.

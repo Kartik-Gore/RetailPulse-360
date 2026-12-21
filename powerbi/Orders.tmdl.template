@@ -1,0 +1,230 @@
+table Orders
+
+	measure Orders = COUNTROWS(Orders)
+		formatString: #,0
+		displayFolder: Delivery
+		lineageTag: 330db767-2ae9-5763-98ca-041c0bb68df6
+
+	measure Delivered = CALCULATE([Orders], KEEPFILTERS(Orders[Order status] = "delivered"))
+		formatString: #,0
+		displayFolder: Delivery
+		lineageTag: 3035a3f3-f4c9-55fe-8748-425cbc50249a
+
+	measure 'Dated deliveries' = COUNT(Orders[Delay days])
+		formatString: #,0
+		displayFolder: Delivery
+		lineageTag: d93324e6-7d61-5c34-81b2-5cab2d7b7d50
+
+	measure 'On time' = CALCULATE([Orders], KEEPFILTERS(Orders[Delivery group] = "On time"))
+		formatString: #,0
+		displayFolder: Delivery
+		lineageTag: 3aa32c8b-952b-5b83-839c-753814bea52b
+
+	measure Late = CALCULATE([Orders], KEEPFILTERS(Orders[Delay days] > 0))
+		formatString: #,0
+		displayFolder: Delivery
+		lineageTag: 57ce9e9a-6156-556d-a62f-cd8950d8be38
+
+	measure Severe = CALCULATE([Orders], KEEPFILTERS(Orders[Delay days] >= 7))
+		formatString: #,0
+		displayFolder: Delivery
+		lineageTag: 731a504f-960a-5091-b2aa-b670338528d6
+
+	measure 'On time rate' = DIVIDE(COALESCE([On time],0), [Dated deliveries])
+		formatString: 0.00%
+		displayFolder: Delivery
+		lineageTag: d0035746-3012-5fd0-ae83-071fd4799e38
+
+	measure 'Late rate' = DIVIDE(COALESCE([Late],0), [Dated deliveries])
+		formatString: 0.00%
+		displayFolder: Delivery
+		lineageTag: f789f901-52a5-589d-ae97-1b4d2d630719
+
+	measure 'Severe rate' = DIVIDE(COALESCE([Severe],0), [Dated deliveries])
+		formatString: 0.00%
+		displayFolder: Delivery
+		lineageTag: 4151f734-7bd5-5f94-9af4-885e11ffbe1c
+
+	measure 'Avg delivery days' = AVERAGE(Orders[Delivery days])
+		formatString: 0.00
+		displayFolder: Delivery
+		lineageTag: 40235b36-4375-585c-960e-39df65ef1e59
+
+	measure 'Avg late days' = CALCULATE(AVERAGE(Orders[Delay days]), KEEPFILTERS(Orders[Delay days] > 0))
+		formatString: 0.00
+		displayFolder: Delivery
+		lineageTag: 584c35b2-6cdf-5fa4-a59f-c634aa495780
+
+	measure 'GMV in BRL' = DIVIDE(CALCULATE(SUM(Orders[Goods cents]), KEEPFILTERS(Orders[Order status] = "delivered")),100)
+		formatString: "R$ " #,0.00
+		displayFolder: Sales
+		lineageTag: cb7585d9-d9b1-58b9-b479-f259f76c5f7f
+
+	measure 'Avg order BRL' = DIVIDE([GMV in BRL], [Delivered])
+		formatString: "R$ " #,0.00
+		displayFolder: Sales
+		lineageTag: 3d2908a2-2125-5d95-975f-6aaef4ec7908
+
+	measure 'Route dated deliveries' = CALCULATE([Dated deliveries], KEEPFILTERS(Orders[Seller count] = 1))
+		formatString: #,0
+		displayFolder: Routes
+		lineageTag: 056cbcbf-d91e-5053-9dd6-488fe4e1e2d0
+
+	measure 'Route severe' = CALCULATE([Severe], KEEPFILTERS(Orders[Seller count] = 1))
+		formatString: #,0
+		displayFolder: Routes
+		lineageTag: 2535041a-fdb8-5601-b3fe-6e0b831e8b56
+
+	measure 'Route late' = CALCULATE([Late], KEEPFILTERS(Orders[Seller count] = 1))
+		formatString: #,0
+		displayFolder: Routes
+		lineageTag: 14dc3585-7e87-5706-86db-6c5e90f8311a
+
+	measure 'Route severe rate' = CALCULATE([Severe rate], KEEPFILTERS(Orders[Seller count] = 1))
+		formatString: 0.00%
+		displayFolder: Routes
+		lineageTag: c41d3105-369a-55be-9fe0-49096627c105
+
+	measure 'Route avg delivery days' = CALCULATE([Avg delivery days], KEEPFILTERS(Orders[Seller count] = 1))
+		formatString: 0.00
+		displayFolder: Routes
+		lineageTag: 671705dd-771d-5b44-b05e-e59430c6397a
+
+	measure Reviews = CALCULATE(COUNT(Orders[Review score]), KEEPFILTERS(Orders[Delivery group] IN {"On time","1-6 days late","7+ days late"}))
+		formatString: #,0
+		displayFolder: Reviews
+		lineageTag: eb394fde-d5a0-5afa-9ea0-f5e9065fa41d
+
+	measure 'Mean score' = CALCULATE(AVERAGE(Orders[Review score]), KEEPFILTERS(Orders[Delivery group] IN {"On time","1-6 days late","7+ days late"}))
+		formatString: 0.00
+		displayFolder: Reviews
+		lineageTag: 1a2fe61e-ba67-58d3-a80e-c089b2576e64
+
+	measure 'Low ratings' = CALCULATE(CALCULATE(COUNT(Orders[Review score]), KEEPFILTERS(Orders[Review score] IN {1,2})), KEEPFILTERS(Orders[Delivery group] IN {"On time","1-6 days late","7+ days late"}))
+		formatString: #,0
+		displayFolder: Reviews
+		lineageTag: 00224e81-23ae-53e7-ab97-a5ed882335e2
+
+	measure 'Low rating rate' = DIVIDE(COALESCE([Low ratings],0), [Reviews])
+		formatString: 0.00%
+		displayFolder: Reviews
+		lineageTag: 42f30a9f-84bb-57fe-9933-988a0bc09b04
+
+	measure 'After receipt reviews' = CALCULATE([Reviews], KEEPFILTERS(Orders[Timing] = "After receipt"))
+		formatString: #,0
+		displayFolder: Reviews
+		lineageTag: 099572c3-41c7-5329-9720-f7b37ac976fc
+
+	measure 'After receipt low rate' = CALCULATE([Low rating rate], KEEPFILTERS(Orders[Timing] = "After receipt"))
+		formatString: 0.00%
+		displayFolder: Reviews
+		lineageTag: 68e71700-502b-5980-afac-e7cf2eca7c2a
+
+	column Destination
+		dataType: string
+		lineageTag: b8c19cbe-be04-5c6e-87af-a10d768221fe
+		summarizeBy: none
+		sourceColumn: destination
+
+	column 'Order status'
+		dataType: string
+		lineageTag: 2f556050-475e-5d71-bd9f-ad251e404111
+		summarizeBy: none
+		sourceColumn: status
+
+	column Month
+		dataType: string
+		lineageTag: 1fa1452e-4e9b-598e-b873-3cc47a53ae5a
+		summarizeBy: none
+		sourceColumn: month
+
+	column 'Seller count'
+		dataType: int64
+		isHidden
+		lineageTag: ccb4bd49-a56d-5159-9072-3d6a4134a867
+		summarizeBy: none
+		sourceColumn: sellers
+
+	column Origin
+		dataType: string
+		lineageTag: 7e05f519-7a46-5dfc-a114-cb637b208754
+		summarizeBy: none
+		sourceColumn: origin
+
+	column 'Goods cents'
+		dataType: int64
+		isHidden
+		lineageTag: db3837bb-c0c4-5411-81b7-229e811fe69a
+		summarizeBy: none
+		sourceColumn: goods_cents
+
+	column 'Review score'
+		dataType: int64
+		isHidden
+		lineageTag: 56f0a7a9-45a4-5071-8ad3-87f008a93868
+		summarizeBy: none
+		sourceColumn: review_score
+
+	column 'Delivery days'
+		dataType: int64
+		isHidden
+		lineageTag: 93fffe6e-f8c5-55a6-a655-677a61c7b4a8
+		summarizeBy: none
+		sourceColumn: delivery_days
+
+	column 'Delay days'
+		dataType: int64
+		isHidden
+		lineageTag: 73334350-4e95-55ac-afd9-c08ee59f544c
+		summarizeBy: none
+		sourceColumn: delay_days
+
+	column 'Delivery group'
+		dataType: string
+		lineageTag: 93fed91f-6aff-5fce-a636-7c12a852ba28
+		summarizeBy: none
+		sourceColumn: delivery_group
+		sortByColumn: 'Group rank'
+
+	column Year
+		dataType: string
+		lineageTag: d0268431-a254-5beb-b1c5-8deab0d7db7a
+		summarizeBy: none
+		sourceColumn: Year
+
+	column Route
+		dataType: string
+		lineageTag: 0aa64abe-9f51-5d94-a54e-d6a9213acc7d
+		summarizeBy: none
+		sourceColumn: Route
+
+	column Timing
+		dataType: string
+		lineageTag: b75d03ce-5457-5e89-8479-bd6c32f42b14
+		summarizeBy: none
+		sourceColumn: Timing
+
+	column 'Group rank'
+		dataType: int64
+		isHidden
+		lineageTag: ef1a551d-db2f-56f8-a7b6-5aac9732f664
+		summarizeBy: none
+		sourceColumn: Group rank
+
+	partition Orders = m
+		mode: import
+		source =
+				let
+				    FilePath = "__ORDERS_CSV__",
+				    Raw = Csv.Document(File.Contents(FilePath), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Headings = Table.PromoteHeaders(Raw, [PromoteAllScalars=true]),
+				    Selected = Table.SelectColumns(Headings, {"destination","status","month","sellers","origin","goods_cents","review_score","delivery_days","delay_days","delivery_group","receipt_timestamp","review_answer_timestamp"}),
+				    Missing = Table.ReplaceValue(Selected, "", null, Replacer.ReplaceValue, Table.ColumnNames(Selected)),
+				    Typed = Table.TransformColumnTypes(Missing, {{"destination", type text},{"status", type text},{"month", type text},{"sellers", Int64.Type},{"origin", type text},{"goods_cents", Int64.Type},{"review_score", Int64.Type},{"delivery_days", Int64.Type},{"delay_days", Int64.Type},{"delivery_group", type text},{"receipt_timestamp", type text},{"review_answer_timestamp", type text}}, "en-US"),
+				    WithYear = Table.AddColumn(Typed, "Year", each Text.Start([month],4), type text),
+				    WithRoute = Table.AddColumn(WithYear, "Route", each if [sellers]=1 and [origin]<>null then [origin] & " to " & [destination] else null, type text),
+				    WithTiming = Table.AddColumn(WithRoute, "Timing", each if [review_answer_timestamp]=null then "No review" else if [receipt_timestamp]=null then "No receipt" else if [review_answer_timestamp] >= [receipt_timestamp] then "After receipt" else "Before receipt", type text),
+				    WithRank = Table.AddColumn(WithTiming,"Group rank", each List.PositionOf({"On time","1-6 days late","7+ days late","Missing date","Not delivered"},[delivery_group]),Int64.Type)
+				in
+				    WithRank
+

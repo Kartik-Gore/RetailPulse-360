@@ -1,0 +1,32 @@
+# Keep source records, row-level exports and private material on this PC.
+/data/
+/excel/
+/resume/
+/.prep/
+/publish/
+/sql/local/
+/python/results/*.gz
+/powerbi/Design/
+/powerbi/powerbi-ai-change-journal.json
+/powerbi/RetailPulse.SemanticModel/definition/tables/Orders.tmdl
+**/.pbi/
+*.pbix
+*.xlsx
+*.sqlite*
+*.zip
+*.docx
+*.pdf
+*.env
+.env*
+*.pem
+*.key
+__pycache__/
+.ipynb_checkpoints/
+.venv/
+.vscode/
+.DS_Store
+Thumbs.db
+# Early practice launcher expects the original ZIP.
+/Run.cmd
+/start.py
+

@@ -1,0 +1,9 @@
+order_status,orders,dated,missing
+approved,2,0,2
+canceled,625,6,619
+created,5,0,5
+delivered,96478,96470,8
+invoiced,314,0,314
+processing,301,0,301
+shipped,1107,0,1107
+unavailable,609,0,609

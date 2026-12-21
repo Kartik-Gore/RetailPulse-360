@@ -1,0 +1,63 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RetailPulse 360 • Olist Brazil</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eef3f7;color:#132d44;font:15px/1.45 'Segoe UI',Arial,sans-serif;font-variant-numeric:tabular-nums}header{background:#102b44;color:white}header>div,main{width:min(1230px,95%);margin:auto}header>div,.filters,.tabs,.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header>div{padding:19px 0;justify-content:space-between}header b{font-size:23px;letter-spacing:-.7px}header span{color:#73e3cd}header small{display:block;color:#b7c9da;letter-spacing:1.5px;font-size:11px}button,select{font:inherit;cursor:pointer;padding:9px 14px;color:#18354e;border:1px solid #cfdae4;background:white;border-radius:7px}label{font-size:12px;color:#d3e5ef}select{display:block;font-size:14px;margin-top:3px;min-width:125px}.filters button{margin-top:19px;color:white;background:#224360;border-color:#466078}.top{margin:19px 0;justify-content:space-between}.tabs button{font-weight:600;border:0;background:transparent;color:#53697e}.tabs .on{background:#13645f;color:white}.top small,footer,.hint{color:#4d6579}.cards,.panels{display:grid;grid-template-columns:repeat(4,1fr);gap:15px}.cards>div,article{background:white;border:1px solid #dfe7ee;border-radius:12px;padding:17px 21px;min-width:0}.cards b{display:block;font-size:clamp(21px,2.3vw,32px);letter-spacing:-1px;margin-top:5px}.cards span{color:#526a7c;font-weight:600;font-size:13px}.cards>div{border-top:3px solid var(--accent)}.panels{grid-template-columns:1.25fr 1fr;margin-top:16px}h2{font-size:17px;margin:0 0 14px}svg{width:100%;height:auto;display:block}svg text{font-size:12px;fill:#4c6275}circle:hover{stroke:#142e49;stroke-width:3}.bar{display:grid;grid-template-columns:95px 1fr 90px;align-items:center;gap:10px;margin:10px 0;font-size:13px}.bar b{text-align:right}.track{background:#edf3f7;border-radius:4px;overflow:hidden}.track div{height:13px;border-radius:4px}table{border-collapse:collapse;width:100%;font-size:13px}td,th{padding:9px 3px;border-bottom:1px solid #e0e8ef;text-align:right}td:first-child,th:first-child{text-align:left}th{color:#456075}footer{padding:15px 0 26px;font-size:13px}.hint{font-size:13px;margin-top:16px}.quiet{color:#577084;padding:30px 0}aside{background:#dff2ef;padding:12px 18px;color:#145e57;border-radius:8px;margin-top:16px}
+@media(max-width:820px){.cards{grid-template-columns:1fr 1fr}.panels{grid-template-columns:1fr}.tabs{gap:1px}.tabs button{padding:8px}.cards>div,article{padding:12px}.bar{grid-template-columns:80px 1fr 80px}.top small{display:none}}
+</style>
+<header><div><div><b>RetailPulse <span>360</span></b><small>OLIST BRAZIL &nbsp; / &nbsp; OFFLINE REPORT</small></div><div class="filters"><label>Purchase year<select id="year"><option value="">All years</option><option>2016</option><option>2017</option><option>2018</option></select></label><label>Buyer state<select id="state"><option value="">All states</option></select></label><button id="reset">Reset filters</button></div></div></header>
+<main><div class="top"><nav class="tabs"><button>Overview</button><button>Routes</button><button>Reviews</button></nav><small>SEP 2016 – OCT 2018 &nbsp; • &nbsp; SQL SNAPSHOT</small></div>
+<div id="output" aria-live="polite"></div><footer>Source · Olist public orders. A delay is measured in calendar days beyond the promised date. A dash means there are no eligible observations. Hover over a point for the month and value.</footer></main>
+<script>
+const data=DATAJSON;
+const byId=id=>document.getElementById(id),yr=byId('year'),st=byId('state'),nav=document.querySelectorAll('nav button');
+let page=0;
+const n=x=>x==null?'—':x.toLocaleString('en-US'),rate=x=>x==null?'—':(x*100).toFixed(2)+'%',avg=x=>x==null?'—':x.toFixed(2),div=(a,b)=>b?a/b:null;
+const C=['#234361','#245eb0','#087d75','#c05134'],empty='<div class="quiet">No matching observations.</div>';
+function sum(rows){let a=Array(15).fill(0);for(let row of rows)row.slice(3).forEach((x,i)=>a[i]+=x);return a}
+function group(rows,k){let g={};for(let r of rows)(g[r[k]]??=[]).push(r);return Object.entries(g).map(([p,rs])=>[p,sum(rs)])}
+const card=(s,v,i)=>'<div style="--accent:'+C[i]+'"><span>'+s+'</span><b>'+v+'</b></div>';
+const panel=(s,content)=>'<article><h2>'+s+'</h2>'+content+'</article>';
+function bars(pairs,fmt=n,col=C[2]){let mx=Math.max(...pairs.map(r=>r[1]),.0001);return pairs.length?pairs.map(([s,v])=>'<div class="bar"><span>'+s+'</span><div class="track"><div style="width:'+100*v/mx+'%;background:'+col+'"></div></div><b>'+fmt(v)+'</b></div>').join(''):empty}
+function trend(pairs,fmt,col){
+ let q=pairs.filter(([s,v])=>v!=null);if(!q.length)return empty;
+ let hi=Math.max(...q.map(r=>r[1]))||1;
+ let x=i=>q.length===1?318:70+i*505/(q.length-1),y=v=>184-v*154/hi;
+ let lines=[0,.5,1].map(a=>'<path stroke="#dbe6ed" d="M70 '+y(a*hi)+' H580"/><text x="63" y="'+(y(a*hi)+4)+'" text-anchor="end">'+fmt(hi*a)+'</text>').join('');
+ let pts=q.map(([s,v],i)=>x(i)+','+y(v)).join(' ');
+ return '<svg viewBox="0 0 610 221" role="img" aria-label="Monthly series">'+lines+'<polyline fill="none" stroke="'+col+'" stroke-width="3" points="'+pts+'"/>'+q.map(([s,v],i)=>'<circle cx="'+x(i)+'" cy="'+y(v)+'" r="4" fill="'+col+'"><title>'+s+' · '+fmt(v)+'</title></circle>'+(i%Math.ceil(q.length/6)===0?'<text x="'+x(i)+'" y="207" text-anchor="middle">'+s+'</text>':'')).join('')+'</svg>'}
+function table(headers,rows){return '<table><thead><tr>'+headers.map(t=>'<th>'+t+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(t=>'<td>'+t+'</td>').join('')+'</tr>').join('')+'</tbody></table>'}
+function render(){
+ nav.forEach((b,i)=>{b.className=page===i?'on':'';b.setAttribute('aria-pressed',i===page)});
+ let rows=data.filter(r=>r[0].startsWith(yr.value)&&(!st.value||r[1]===st.value)&&(page!==1||r[2].split('|')[0]!==''));
+ let w=sum(rows),months=group(rows,0).sort((a,b)=>a[0].localeCompare(b[0]));
+ const series=(fn,fmt,col)=>trend(months.map(([m,v])=>[m,fn(v)]),fmt,col);
+ let cards=[],p=[],info='';
+ if(page===0){
+ cards=[['Orders',n(w[0])],['Delivered sales (BRL)',n(Math.round(w[1]/100))],['On time',rate(div(w[2]-w[3],w[2]))],['Average delivery days',avg(div(w[5],w[2]))]];
+ p.push(panel('Orders by purchase month',series(v=>v[0],v=>n(Math.round(v)),C[1])));
+ p.push(panel('Delivered sales by buyer state · BRL',bars(group(rows,1).map(([s,v])=>[s,v[1]/100]).sort((a,b)=>b[1]-a[1]).slice(0,7),v=>n(Math.round(v)))));
+ p.push(panel('Late delivery rate',series(v=>div(v[3],v[2]),rate,C[3])));
+ let yrs=[...new Set(rows.map(r=>r[0].slice(0,4)))].sort();
+ p.push(panel('Delivered merchandise by year · BRL',bars(yrs.map(y=>[y,sum(rows.filter(r=>r[0].startsWith(y)))[1]/100]),v=>n(Math.round(v)),C[1])+'<div class="hint">Item prices exclude freight. Delivery rates use orders with a recorded delivery date.</div>'));
+ info='The first and last months have sparse records. Compare complete months before drawing conclusions about demand.';
+ }else if(page===1){
+ cards=[['Dated deliveries',n(w[2])],['Late deliveries',n(w[3])],['7+ days late',n(w[4])],['7+ days late (%)',rate(div(w[4],w[2]))]];
+ let g=group(rows.map(r=>[r[0],r[1],r[2].split("|")[0],...r.slice(3)]),2).filter(r=>r[1][2]).sort((a,b)=>b[1][4]-a[1][4]||b[1][2]-a[1][2]).slice(0,7);
+ p.push(panel('Routes with the most week-long delays',bars(g.map(([r,a])=>[r,a[4]]),n,C[3])));
+ p.push(panel('Week-long delays by buyer state',bars(group(rows,1).map(([r,v])=>[r,v[4]]).sort((a,b)=>b[1]-a[1]).slice(0,7))));
+ p.push(panel('Share arriving at least seven days late',series(v=>div(v[4],v[2]),rate,C[3])));
+ p.push(panel('Route detail',table(['State pair','Dated','7+ days','Share'],g.map(([s,v])=>[s,n(v[2]),n(v[4]),rate(div(v[4],v[2]))]))));
+ info='Only single-seller deliveries qualify. Seller state approximates the shipping origin. Compare counts with rates before prioritizing a route.';
+ }else{
+ const g=['On time','1–6 days late','7+ days late'].map((label,i)=>[label,sum(rows.filter(r=>r[2].split('|')[1]===String(i)))]);
+ cards=[['Reviewed deliveries',n(w[6])],['Average stars',avg(div(w[7],w[6]))],['Low ratings',rate(div(w[8],w[6]))],['Reviews after receipt',n(w[9])]];
+ p.push(panel('Low rating rate by outcome',bars(g.map(([s,v])=>[s,div(v[8],v[6])]),rate,C[3])));
+ p.push(panel('Review count by outcome',bars(g.map(([s,v])=>[s,v[6]]))));
+ p.push(panel('Average stars by purchase month',series(v=>div(v[7],v[6]),avg,C[1])));
+ p.push(panel('Responses after delivery',table(['Outcome','Reviews','Low ratings'],g.map(([s,v])=>[s,n(v[9]),rate(div(v[10],v[9]))]))));
+ info='One or two stars count as low ratings. Reviews recorded after receipt are a selected subset. The latest review per order is used.';
+ }
+ byId('output').innerHTML='<div class="cards">'+cards.map(([s,v],i)=>card(s,v,i)).join('')+'</div><aside>'+info+'</aside><div class="panels">'+p.join('')+'</div>';
+}
+for(let state of [...new Set(data.map(r=>r[1]))].sort())st.add(new Option(state,state));
+nav.forEach((b,i)=>b.onclick=()=>{page=i;render()});yr.onchange=st.onchange=render;byId('reset').onclick=()=>{yr.value=st.value='';render()};render();
+</script></html>

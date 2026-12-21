@@ -1,0 +1,9 @@
+status,orders,missing_receipts,missing_items,missing_payments,comparable_payments,gaps_over_one_cent,date_sequence_flags
+delivered,96478,8,0,1,96477,299,22
+shipped,1107,1107,1,0,1106,2,0
+canceled,625,619,164,0,461,2,0
+unavailable,609,609,603,0,6,0,0
+invoiced,314,314,2,0,312,0,0
+processing,301,301,0,0,301,0,0
+created,5,5,5,0,0,0,0
+approved,2,2,0,0,2,0,0

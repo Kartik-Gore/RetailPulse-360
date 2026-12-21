@@ -1,0 +1,28 @@
+check,actual,expected,status
+SQLite integrity,ok,ok,PASS
+Orders retained,99441,99441,PASS
+One row per order,99441,99441,PASS
+No null shopper keys,0,0,PASS
+Line join coverage,112650,112650,PASS
+Payment total in cents,1600887212,1600887212,PASS
+Merchandise total in cents,1359164370,1359164370,PASS
+Delivered merchandise cents,1322149811,1322149811,PASS
+Delivered orders,96478,96478,PASS
+Eligible deliveries,96470,96470,PASS
+Late orders,6534,6534,PASS
+Severe orders,3345,3345,PASS
+Delay days,69392,69392,PASS
+Severe delay days,59416,59416,PASS
+Missing delivered dates,8,8,PASS
+Repeat shoppers,2801,2801,PASS
+Shoppers covered by segments,93358,93358,PASS
+90-day population,75387,75387,PASS
+90-day repeat shoppers,978,978,PASS
+SP to RJ severe orders,761,761,PASS
+No non-monotonic cohorts,0,0,PASS
+No rates without eligible deliveries,0,0,PASS
+Matched Python values: monthly,150,150,PASS
+Matched Python values: categories,216,216,PASS
+Matched Python values: cohorts_90d,60,60,PASS
+Matched Python values: routes,2040,2040,PASS
+Matched Python values: review_outcomes,24,24,PASS

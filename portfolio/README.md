@@ -1,6 +1,6 @@
 # RetailPulse 360 | Report gallery
 
-[Open the portfolio](../index.html#report) · [Try the interactive browser dashboard](../powerbi/Dashboard.html)
+[Open the live dashboard](https://retailpulse-360.vercel.app/) · [Try the interactive browser dashboard](../powerbi/Dashboard.html)
 
 These captures show the Power BI Desktop report with all years and states selected. The separate [browser preview](overview.png) uses the same SQL export.
 

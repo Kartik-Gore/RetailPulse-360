@@ -8,11 +8,12 @@ function target(file) {
   return dest;
 }
 // A local build must never copy the whole Downloads folder.
-for (const file of [
+export const publicFiles = [
   'portfolio/pbi-overview.png','portfolio/pbi-routes.png','portfolio/pbi-reviews.png',
   'sql/SQL_Report.html','python/RetailPulse_Report.html',
   'publish/downloads/RetailPulse-Excel.xlsx','publish/downloads/RetailPulse.pbix'
-]) copyFileSync(file,target(file));
+];
+for (const file of publicFiles) copyFileSync(file,target(file));
 
 function replace(html, from, to) {
   if (!html.includes(from)) throw Error('Missing template marker '+from);

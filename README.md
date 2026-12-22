@@ -6,15 +6,17 @@ I analyzed 99,441 orders from Olist in Brazil. Among deliveries from São Paulo 
 
 [![Download Excel dashboard (XLSX, 18.6 MB)](portfolio/download-excel.svg)](https://github.com/Kartik-Gore/RetailPulse-360/raw/refs/heads/main/publish/downloads/RetailPulse-Excel.xlsx) &nbsp; [![Download Power BI dashboard (PBIX, 1.3 MB)](portfolio/download-powerbi.svg)](https://github.com/Kartik-Gore/RetailPulse-360/raw/refs/heads/main/publish/downloads/RetailPulse.pbix)
 
-[Open the portfolio](https://kartik-gore.github.io/RetailPulse-360/) · [Download notes and data license](publish/downloads/README.md) · [Python notebook](python/RetailPulse.ipynb) · [SQL queries](sql/README.md) · [Power BI model](powerbi/README.md) · [Validation results](sql/results/validation.csv)
+[Open the portfolio](https://retailpulse-360.vercel.app/) · [Download notes and data license](publish/downloads/README.md) · [Python notebook](python/RetailPulse.ipynb) · [SQL queries](sql/README.md) · [Power BI model](powerbi/README.md) · [Validation results](sql/results/validation.csv)
 
 ![Power BI shipping routes showing 761 week-long delays from São Paulo to Rio de Janeiro](portfolio/pbi-routes.png)
 
-[Operations overview](portfolio/pbi-overview.png) · [Shipping routes](portfolio/pbi-routes.png) · [Review timing](portfolio/pbi-reviews.png) · [Interactive browser dashboard](powerbi/Dashboard.html)
+[Operations overview](portfolio/pbi-overview.png) · [Shipping routes](portfolio/pbi-routes.png) · [Review timing](portfolio/pbi-reviews.png) · [Interactive browser dashboard](https://retailpulse-360.vercel.app/powerbi/Dashboard.html)
 
 The SP to RJ route recorded 761 severe delays in 8,048 deliveries (9.46%). Route analysis covers 95,195 single-seller deliveries. The national figures include another 1,275 deliveries, two of which were at least a week late.
 
 ## Explore locally
+
+For the Supabase version, follow the [local setup guide](deploy/README.md) and run **Start-RetailPulse.cmd** on Windows. The same metrics API powers the hosted portfolio.
 
 Open [index.html](index.html) in a browser to try the route chart and follow the links to the interactive dashboard, SQL report and Python findings. If viewing on GitHub, download the repository ZIP and extract it first. The site runs without a server or additional software.
 

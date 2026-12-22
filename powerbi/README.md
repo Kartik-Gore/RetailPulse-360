@@ -31,6 +31,8 @@ The model imports one row per order. Item, payment and review records were conso
 
 ## Validation status
 
-Local draft. The Power BI model was serialized and reopened with Microsoft's Tabular Object Model. The project, page, visual and platform files passed schema checks. All three pages passed static field-binding and rectangle checks. The separate preview passed regression tests for controls and totals. The full live review could not access Windows process information. Power BI Desktop rendering, refresh, DAX execution and slicer behavior still require a live Desktop check.
+Power BI Desktop refreshed the local export and rendered all three pages. On Overview the year slicer returned 45,101 orders for 2017 and 99,441 after clearing it. Routes showed 3,343 severe delays among 95,195 dated single-seller deliveries. Reviews showed 95,824 reviewed deliveries and 91,171 answers at or after receipt. The local RetailPulse.pbix contains the imported model and is excluded from the public package.
+
+[View the three Desktop screenshots](../portfolio/README.md)
 
 Reference: [Microsoft Power BI report format](https://learn.microsoft.com/en-us/power-bi/developer/embedded/projects-enhanced-report-format). The shared CY25SU12 theme comes from [Microsoft Fabric samples](https://github.com/microsoft/fabric-samples).

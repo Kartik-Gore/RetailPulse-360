@@ -1,17 +1,16 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.1.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
   "name": "767db26391b055b4a30f",
   "position": {
     "x": 20,
     "y": 216,
-    "width": 738,
-    "height": 249,
     "z": 8000,
+    "height": 249,
+    "width": 738,
     "tabOrder": 8000
   },
   "visual": {
     "visualType": "clusteredColumnChart",
-    "drillFilterOtherVisuals": true,
     "query": {
       "queryState": {
         "Category": {
@@ -28,7 +27,8 @@
                 }
               },
               "queryRef": "Orders.Delivery group",
-              "nativeQueryRef": "Delivery group"
+              "nativeQueryRef": "Delivery group",
+              "active": true
             }
           ]
         },
@@ -251,6 +251,7 @@
           }
         }
       ]
-    }
+    },
+    "drillFilterOtherVisuals": true
   }
 }

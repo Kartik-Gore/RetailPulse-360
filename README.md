@@ -6,7 +6,11 @@ I analyzed 99,441 orders from Olist in Brazil. Among deliveries from São Paulo 
 
 [Python notebook](python/RetailPulse.ipynb) · [SQL queries](sql/README.md) · [Power BI model](powerbi/README.md) · [Validation results](sql/results/validation.csv)
 
-![RetailPulse interactive browser dashboard showing sales and delivery performance](portfolio/overview.png)
+![Power BI shipping routes showing 761 week-long delays from São Paulo to Rio de Janeiro](portfolio/pbi-routes.png)
+
+[Operations overview](portfolio/pbi-overview.png) · [Shipping routes](portfolio/pbi-routes.png) · [Review timing](portfolio/pbi-reviews.png) · [Interactive browser dashboard](powerbi/Dashboard.html)
+
+The SP to RJ route recorded 761 severe delays in 8,048 deliveries (9.46%). Route analysis covers 95,195 single-seller deliveries. The national figures include another 1,275 deliveries, two of which were at least a week late.
 
 ## Explore locally
 
@@ -24,7 +28,7 @@ Open [index.html](index.html) in a browser to try the route chart and follow the
 1. **Excel.** I checked order IDs and missing dates, reconciled status totals and built a delivery dashboard with PivotTables. Eight delivered orders had no recorded customer delivery date. I excluded them from punctuality calculations. The source workbook contains order-level data and stays local.
 2. **Python.** I aggregated items and payments before joining eight tables, retained the latest review per order and validated the results against Excel. [Analysis and outputs](python/README.md)
 3. **SQLite.** I used window functions, a recursive calendar and indexed order data to analyze cohorts, category mix and route performance. All 27 checks passed, including 2,490 comparisons with Python. [SQL model](sql/02_model.sql)
-4. **Power BI.** I designed three report pages with 24 measures. The editable model passed offline structure checks. Native rendering and DAX execution still require Power BI Desktop. The screenshot above shows the [standalone browser dashboard](powerbi/Dashboard.html).
+4. **Power BI.** I designed three report pages with 24 measures. I refreshed the SQL export in Power BI Desktop and checked all three pages. Filtering Overview to 2017 returned 45,101 orders. Clearing the filter restored 99,441.
 
 ## Reproduce the results
 

@@ -4,7 +4,9 @@
 
 I analyzed 99,441 orders from Olist in Brazil. Among deliveries from São Paulo to Rio de Janeiro, 193 of 582 orders purchased in March 2018 arrived at least a week late. The following month, that fell to 19 of 550. The similar volumes make these months a useful pair for investigating changes in dispatch, transit and promised delivery windows.
 
-[Python notebook](python/RetailPulse.ipynb) · [SQL queries](sql/README.md) · [Power BI model](powerbi/README.md) · [Validation results](sql/results/validation.csv)
+[![Download Excel dashboard (XLSX, 18.6 MB)](portfolio/download-excel.svg)](https://github.com/Kartik-Gore/RetailPulse-360/raw/refs/heads/main/publish/downloads/RetailPulse-Excel.xlsx) &nbsp; [![Download Power BI dashboard (PBIX, 1.3 MB)](portfolio/download-powerbi.svg)](https://github.com/Kartik-Gore/RetailPulse-360/raw/refs/heads/main/publish/downloads/RetailPulse.pbix)
+
+[Open the portfolio](https://kartik-gore.github.io/RetailPulse-360/) · [Download notes and data license](publish/downloads/README.md) · [Python notebook](python/RetailPulse.ipynb) · [SQL queries](sql/README.md) · [Power BI model](powerbi/README.md) · [Validation results](sql/results/validation.csv)
 
 ![Power BI shipping routes showing 761 week-long delays from São Paulo to Rio de Janeiro](portfolio/pbi-routes.png)
 
@@ -25,7 +27,7 @@ Open [index.html](index.html) in a browser to try the route chart and follow the
 
 ## How I built the analysis
 
-1. **Excel.** I checked order IDs and missing dates, reconciled status totals and built a delivery dashboard with PivotTables. Eight delivered orders had no recorded customer delivery date. I excluded them from punctuality calculations. The source workbook contains order-level data and stays local.
+1. **Excel.** I checked order IDs and missing dates, reconciled status totals and built a delivery dashboard with PivotTables. Eight delivered orders had no recorded customer delivery date. I excluded them from punctuality calculations. The downloadable workbook uses replacement IDs and dates without times. The original workbook stays local.
 2. **Python.** I aggregated items and payments before joining eight tables, retained the latest review per order and validated the results against Excel. [Analysis and outputs](python/README.md)
 3. **SQLite.** I used window functions, a recursive calendar and indexed order data to analyze cohorts, category mix and route performance. All 27 checks passed, including 2,490 comparisons with Python. [SQL model](sql/02_model.sql)
 4. **Power BI.** I designed three report pages with 24 measures. I refreshed the SQL export in Power BI Desktop and checked all three pages. Filtering Overview to 2017 returned 45,101 orders. Clearing the filter restored 99,441.
